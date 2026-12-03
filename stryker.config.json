@@ -2,11 +2,13 @@
 	"$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
 	"testRunner": "jest",
 	"coverageAnalysis": "perTest",
+	"concurrency": 4,
 	"mutate": ["src/services/post.service.js"],
 	"jest": {
 		"configFile": "jest.config.js",
+		"enableFindRelatedTests": false,
 		"config": {
-			"testMatch": ["<rootDir>/test/unit/**/*.test.js"]
+			"testMatch": ["**/test/unit/**/*.test.js"]
 		}
 	},
 	"reporters": ["progress", "clear-text", "html"],
