@@ -114,6 +114,15 @@ describe("PostService (Unit)", () => {
 			);
 		});
 
+		test("викидає ValidationError для граничного значення ID = 0", async () => {
+			await expect(postService.publishPost(0)).rejects.toThrow(
+				"ValidationError",
+			);
+			await expect(postService.publishPost("0")).rejects.toThrow(
+				"ValidationError",
+			);
+		});
+
 		test("викидає NotFoundError, якщо пост не існує", async () => {
 			jest.spyOn(postRepository, "markAsQueued").mockResolvedValue(undefined);
 			jest.spyOn(postRepository, "findById").mockResolvedValue(undefined);
