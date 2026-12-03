@@ -38,8 +38,8 @@ class PostService {
 	async publishPost(id) {
 		logger.info(`Запит на публікацію поста з ID: ${id}`);
 
-		// ВАЛІДАЦІЯ: Захист від невірних типів (щоб не було 500 помилки)
-		if (isNaN(id) || parseInt(id) <= 0) {
+		// ВАЛІДАЦІЯ: Приймаємо лише додатні цілі числа (захист від 0, дробів, пробілів і нечислових ID)
+		if (!/^[1-9]\d*$/.test(String(id))) {
 			throw new Error("ValidationError: Некоректний ID поста");
 		}
 

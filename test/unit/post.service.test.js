@@ -114,6 +114,17 @@ describe("PostService (Unit)", () => {
 			);
 		});
 
+		test.each(["", "   ", null, undefined, "1.5", "1abc", "01"])(
+			"викидає ValidationError для некоректного граничного ID (%p)",
+			async (invalidId) => {
+				const markSpy = jest.spyOn(postRepository, "markAsQueued");
+				await expect(postService.publishPost(invalidId)).rejects.toThrow(
+					"ValidationError",
+				);
+				expect(markSpy).not.toHaveBeenCalled();
+			},
+		);
+
 		test("викидає ValidationError для граничного значення ID = 0", async () => {
 			await expect(postService.publishPost(0)).rejects.toThrow(
 				"ValidationError",
