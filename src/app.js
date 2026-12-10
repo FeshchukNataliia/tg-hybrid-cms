@@ -8,9 +8,11 @@ const app = express();
 
 app.use(express.json());
 
-// Ендпойнт для перевірки стану API (Healthcheck) та версії
-app.get("/version", (req, res) => {
-	res.status(200).json({ version: "1.0.0", status: "ok" });
+// Ендпойнт для перевірки стану API (Healthcheck) та версії задеплоєного коміту
+app.get("/version", (_req, res) => {
+	const version =
+		process.env.APP_VERSION || process.env.RENDER_GIT_COMMIT || "1.0.0";
+	res.status(200).json({ version, status: "ok" });
 });
 
 // 1. Підключаємо контекст одразу після парсера JSON

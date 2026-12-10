@@ -24,6 +24,7 @@
 		"mutation": "stryker run",
 		"prepare": "husky",
 		"lint": "biome check",
+		"build": "node scripts/build.js",
 		"migrate:schema": "node --env-file-if-exists=.env src/db/migrate.js schema",
 		"migrate:indexes": "node --env-file-if-exists=.env src/db/migrate.js indexes",
 		"migrate:data": "node --env-file-if-exists=.env src/db/migrate.js data",
