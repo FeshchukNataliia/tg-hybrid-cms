@@ -1,0 +1,114 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  conventional-commits:
+    name: Conventional Commits
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check Conventional Commits
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          node -e '
+            const { execSync } = require("node:child_process");
+            const cmd = process.env.BASE_REF
+              ? `git log origin/${process.env.BASE_REF}..HEAD --no-merges --pretty=%s`
+              : "git log -1 --no-merges --pretty=%s";
+            const messages = execSync(cmd, { encoding: "utf8" })
+              .split("\n")
+              .map((line) => line.trim())
+              .filter(Boolean);
+            const pattern = /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-zA-Z0-9._-]+\))?!?: .+/;
+            const invalid = messages.filter((msg) => !pattern.test(msg));
+            if (invalid.length > 0) {
+              console.error("Порушення стандарту Conventional Commits:");
+              for (const msg of invalid) console.error(" - " + msg);
+              process.exit(1);
+            }
+            console.log(`OK: перевірено ${messages.length} коміт(ів).`);
+          '
+
+  lint-and-build:
+    name: Lint & Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Run Biome lint & format check
+        run: npm run lint
+
+      - name: Run build check
+        run: npm run build
+
+  tests:
+    name: Tests (Unit, Integration, E2E)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: admin
+          POSTGRES_PASSWORD: admin
+          POSTGRES_DB: hybrid_cms
+        ports:
+          - 5435:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgres://admin:admin@localhost:5435/hybrid_cms
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Run zero-downtime migrations and seed on isolated CI DB
+        run: |
+          npm run migrate:schema
+          npm run migrate:indexes
+          npm run migrate:data
+          npm run seed
+
+      - name: Run full test pyramid
+        run: npm test
+
+  docker-build:
+    name: Docker Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build production Docker image
+        run: docker build -t tg-hybrid-cms:ci .
