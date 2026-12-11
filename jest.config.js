@@ -6,4 +6,5 @@ module.exports = {
 	restoreMocks: true,
 	collectCoverageFrom: ["src/services/post.service.js"],
 	coverageDirectory: "coverage",
+	testPathIgnorePatterns: ["/node_modules/", "/.stryker-tmp/"],
 };
