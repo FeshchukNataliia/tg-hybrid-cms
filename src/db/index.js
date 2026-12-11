@@ -8,10 +8,16 @@ async function initDb() {
 		throw new Error("КРИТИЧНА ПОМИЛКА: Не задано DATABASE_URL");
 	}
 
-	// Пул створюється тільки тут!
-	pool = postgres(process.env.DATABASE_URL, { max: 10 });
+	const useSsl =
+		process.env.DB_SSL === "true" ||
+		process.env.DATABASE_URL.includes("sslmode=require") ||
+		process.env.DATABASE_URL.includes("neon.tech");
 
-	// Перевірка з'єднання
+	pool = postgres(process.env.DATABASE_URL, {
+		max: 10,
+		ssl: useSsl ? "require" : false,
+	});
+
 	const result = await pool`SELECT now()`;
 	console.log(`[DB] Підключення успішне! Час: ${result[0].now}`);
 }
@@ -25,4 +31,10 @@ function getDb() {
 	return pool;
 }
 
-module.exports = { initDb, getDb };
+async function closeDb() {
+	if (!pool) return;
+	await pool.end({ timeout: 5 });
+	pool = null;
+}
+
+module.exports = { initDb, getDb, closeDb };
