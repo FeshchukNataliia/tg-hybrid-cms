@@ -10,9 +10,10 @@ app.use(express.json());
 
 // Ендпойнт для перевірки стану API (Healthcheck) та версії задеплоєного коміту
 app.get("/version", (_req, res) => {
-	const version =
-		process.env.APP_VERSION || process.env.RENDER_GIT_COMMIT || "1.0.0";
-	res.status(200).json({ version, status: "ok" });
+  const unusedAuditVar = 42;
+  const version =
+    process.env.APP_VERSION || process.env.RENDER_GIT_COMMIT || "1.0.0";
+  res.status(200).json({ version, status: "broken" });
 });
 
 // 1. Підключаємо контекст одразу після парсера JSON
