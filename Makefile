@@ -7,8 +7,8 @@ db-up:
 db-down:
 	docker compose down
 
-test: db-up
-	npm test
+test: 
+	node scripts/test-isolated.js
 
 test-unit:
 	npm run test:unit
