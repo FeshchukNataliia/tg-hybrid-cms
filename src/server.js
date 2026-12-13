@@ -1,23 +1,24 @@
-// src/server.js
 const app = require("./app");
 const { initDb } = require("./db");
-const logger = require("./utils/logger"); // Наш крутий логер
-const PORT = 3000;
-require("./worker"); // Підключаємо воркер, щоб він почав слухати шину подій
+const { runStep } = require("./db/migrate");
+const logger = require("./utils/logger");
+require("./worker");
+
+const PORT = Number(process.env.PORT) || 3000;
 
 async function start() {
 	try {
 		await initDb();
-		app.listen(PORT, () => {
+		await runStep("schema");
+
+		app.listen(PORT, "0.0.0.0", () => {
 			logger.info(`API сервер успішно запущено на порту ${PORT}`);
 		});
 	} catch (error) {
-		// Тепер помилка логується за всіма нашими правилами
 		logger.error(
-			"КРИТИЧНА ПОМИЛКА: Неможливо підключитися до бази даних під час старту.",
+			"КРИТИЧНА ПОМИЛКА: Неможливо ініціалізувати БД або застосувати міграції під час старту.",
 			error,
 		);
-		// І лише тепер зупиняємо процес
 		process.exit(1);
 	}
 }

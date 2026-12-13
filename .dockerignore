@@ -1,0 +1,12 @@
+node_modules
+.env
+.git
+.github
+.husky
+coverage
+.stryker-tmp
+reports
+test
+docs
+ai
+standards

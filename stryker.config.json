@@ -3,12 +3,13 @@
 	"testRunner": "jest",
 	"coverageAnalysis": "perTest",
 	"concurrency": 4,
-	"mutate": ["src/services/post.service.js"],
+	"mutate": ["src/services/post.service.js", "src/worker/index.js"],
 	"jest": {
 		"configFile": "jest.config.js",
 		"enableFindRelatedTests": false,
 		"config": {
-			"testMatch": ["**/test/unit/**/*.test.js"]
+			"testMatch": ["**/test/unit/**/*.test.js"],
+			"testPathIgnorePatterns": ["/node_modules/"]
 		}
 	},
 	"reporters": ["progress", "clear-text", "html"],
