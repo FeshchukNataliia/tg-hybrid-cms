@@ -55,11 +55,12 @@ async function runExplain() {
 
 		await explainReadOnly(
 			sql,
-			"GET /posts (стрічка з LEFT JOIN)",
+			"GET /posts (стрічка з LEFT JOIN + LIMIT/OFFSET)",
 			`SELECT p.*, u.username AS author_name
 			 FROM posts p
 			 LEFT JOIN users u ON p.user_id = u.id
-			 ORDER BY p.created_at DESC`,
+			 ORDER BY p.created_at DESC
+			 LIMIT 20 OFFSET 0`,
 		);
 
 		await explainWithRollback(

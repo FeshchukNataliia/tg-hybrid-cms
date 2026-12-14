@@ -3,6 +3,9 @@ const eventBus = require("../utils/eventBus");
 const postRepository = require("../repositories/post.repository");
 const logger = require("../utils/logger"); // Наш логер
 const { asyncLocalStorage } = require("../utils/context"); // Контекст
+const DEFAULT_FEED_LIMIT = 20;
+const MAX_FEED_LIMIT = 100;
+const DEFAULT_FEED_OFFSET = 0;
 
 class PostService {
 	async createDraft(data) {
@@ -30,9 +33,33 @@ class PostService {
 		});
 	}
 
-	async getFeed() {
+	async getFeed(options = {}) {
 		logger.info("Запит на отримання стрічки постів");
-		return postRepository.findAll();
+
+		const rawLimit = options?.limit;
+		const rawOffset = options?.offset;
+
+		let limit = DEFAULT_FEED_LIMIT;
+		if (rawLimit !== undefined && rawLimit !== "") {
+			if (!/^[1-9]\d*$/.test(String(rawLimit))) {
+				throw new Error(
+					"ValidationError: Параметр limit має бути додатним цілим числом",
+				);
+			}
+			limit = Math.min(Number(rawLimit), MAX_FEED_LIMIT);
+		}
+
+		let offset = DEFAULT_FEED_OFFSET;
+		if (rawOffset !== undefined && rawOffset !== "") {
+			if (!/^(0|[1-9]\d*)$/.test(String(rawOffset))) {
+				throw new Error(
+					"ValidationError: Параметр offset має бути невідʼємним цілим числом",
+				);
+			}
+			offset = Number(rawOffset);
+		}
+
+		return postRepository.findAll({ limit, offset });
 	}
 
 	async publishPost(id) {

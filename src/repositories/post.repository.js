@@ -11,16 +11,14 @@ class PostRepository {
 		return result[0];
 	}
 
-	async findAll() {
+	async findAll({ limit = 20, offset = 0 } = {}) {
 		const sql = getDb();
-
-		console.log("[JOIN РІШЕННЯ] Виконуємо ОДИН об'єднаний запит...");
-		// Один запит замість 101!
 		const posts = await sql`
-      SELECT p.*, u.username as author_name 
+      SELECT p.*, u.username as author_name
       FROM posts p
       LEFT JOIN users u ON p.user_id = u.id
       ORDER BY p.created_at DESC
+      LIMIT ${limit} OFFSET ${offset}
     `;
 
 		return posts;
