@@ -34,6 +34,7 @@
 		"@biomejs/biome": "2.5.14",
 		"@stryker-mutator/core": "^10.1.1",
 		"@stryker-mutator/jest-runner": "^10.1.1",
+		"autocannon": "^9.0.0",
 		"husky": "^9.1.7",
 		"jest": "^30.5.2",
 		"lint-staged": "^17.6.0",
