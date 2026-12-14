@@ -1,6 +1,6 @@
 # ADR 0005: Тестування для знахождення боттлнеків та винесення найвразливішого модуля в окрему бібліотеку
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-14
 
 ## Context (Контекст і проблема)
@@ -88,7 +88,15 @@
 - Недоліки: слабша перевірка типів, формально не переводить модуль у повноцінний TypeScript
 
 ### Межі модуля та порти DI (уточнюється після baseline)
-Конкретний найвразливіший модуль, його публічний контракт і порти залежностей будуть зафіксовані після прогону `make load`, `make profile` та `EXPLAIN ANALYZE`, після чого статус ADR буде змінено з `Proposed` на `Accepted`.
+- **Винесений модуль:** `PostService` → окремий TypeScript-пакет @tg-cms/post-core.
+- **Підстава за даними:** у тестовому прогоні (100 користувачів, 25 000 постів) необмежена вибірка в getFeed() спричиняла p95 = 12 724 ms, RPS = 2.31, ELU = 98.22% і пік RAM = 503 MB (за 9 MB до OOM на Render 512 MB). Після введення пагінації (limit = 20, max = 100, offset >= 0) p95 знизився до 54.98 ms, RPS виріс до 730.65, а peak RSS впав до 218.41 MB.
+- **Публічний контракт (dist/index.d.ts):** фабрика createPostService(deps): PostService із методами createDraft, getFeed, publishPost та константами лімітів.
+- **Порти DI (інжектуються через Composition Root src/services/post.service.js):**
+  - PostRepositoryPort (create, findAll, findById, markAsQueued) — приховує PostgreSQL;
+  - EventBusPort — приховує механізм публікації подій для воркера;
+  - LoggerPort — приховує реалізацію логування;
+  - ContextProviderPort — приховує AsyncLocalStorage.
+- **Інваріант ізоляції:** @tg-cms/post-core не імпортує postgres, express, node:async_hooks чи файли з src/, що перевіряється автоматичним unit-тестом.
 
 ## Decision Outcome (Обрані рішення)
 1. autocannon
