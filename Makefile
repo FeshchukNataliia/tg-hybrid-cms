@@ -7,7 +7,8 @@ db-up:
 db-down:
 	docker compose down
 
-test: 
+test:
+	npm run build:lib
 	node scripts/test-isolated.js
 
 test-unit:
@@ -23,7 +24,9 @@ lint:
 	npm run lint
 
 load:
+	npm run build:lib
 	node scripts/load-test.js
 
 profile:
+	npm run build:lib
 	node scripts/profile.js

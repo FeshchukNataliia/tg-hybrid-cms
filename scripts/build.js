@@ -1,8 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
-
-const TARGET_DIRS = ["src", "scripts"];
+const TARGET_DIRS = ["src", "scripts", "packages/post-core/dist"];
 
 function collectJsFiles(dir) {
 	const entries = fs.readdirSync(dir, { withFileTypes: true });

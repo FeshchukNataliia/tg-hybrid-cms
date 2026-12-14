@@ -10,3 +10,4 @@ test
 docs
 ai
 standards
+packages/*/dist
