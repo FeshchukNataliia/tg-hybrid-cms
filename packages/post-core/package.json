@@ -1,0 +1,15 @@
+{
+	"name": "@tg-cms/post-core",
+	"version": "1.0.0",
+	"description": "Isolated domain library for Telegram Hybrid CMS posts lifecycle with Dependency Injection",
+	"type": "commonjs",
+	"main": "dist/index.js",
+	"types": "dist/index.d.ts",
+	"files": [
+		"dist"
+	],
+	"scripts": {
+		"build": "tsc -p tsconfig.json"
+	},
+	"dependencies": {}
+}

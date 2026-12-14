@@ -11,7 +11,10 @@ router.post("/", async (req, res) => {
 });
 
 router.get("/", async (req, res) => {
-	const posts = await postService.getFeed();
+	const posts = await postService.getFeed({
+		limit: req.query.limit,
+		offset: req.query.offset,
+	});
 	res.status(200).json(posts);
 });
 
