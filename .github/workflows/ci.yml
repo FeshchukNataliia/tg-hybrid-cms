@@ -58,6 +58,9 @@ jobs:
       - name: Run Biome lint & format check
         run: npm run lint
 
+      - name: Build @tg-cms/post-core library
+        run: npm run build:lib
+
       - name: Run build check
         run: npm run build
 
@@ -95,7 +98,7 @@ jobs:
 
       - name: Build @tg-cms/post-core library
         run: npm run build:lib
-        
+
       - name: Run zero-downtime migrations and seed on isolated CI DB
         run: |
           npm run migrate:schema
@@ -115,3 +118,6 @@ jobs:
 
       - name: Build production Docker image
         run: docker build -t tg-hybrid-cms:ci .
+
+      - name: Verify production image dependencies and @tg-cms/post-core
+        run: docker run --rm tg-hybrid-cms:ci node -e "require('express'); require('postgres'); require('@tg-cms/post-core'); console.log('PROD DEPS OK')"

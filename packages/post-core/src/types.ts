@@ -37,11 +37,11 @@ export interface ResolvedFeedOptions {
 
 export interface PublishResult {
 	message: string;
-	id: PostId;
+	id: number;
 }
 
 export interface PostPublishedEvent {
-	id: PostId;
+	id: number;
 	traceId: string;
 	userId: number | string;
 }
@@ -54,8 +54,8 @@ export interface RequestContext {
 export interface PostRepositoryPort {
 	create(data: CreatePostRecordInput): Promise<Post>;
 	findAll(options: ResolvedFeedOptions): Promise<PostWithAuthor[]>;
-	findById(id: PostId): Promise<Post | undefined>;
-	markAsQueued(id: PostId): Promise<Post | undefined>;
+	findById(id: number): Promise<Post | undefined>;
+	markAsQueued(id: number): Promise<Post | undefined>;
 }
 
 export interface EventBusPort {

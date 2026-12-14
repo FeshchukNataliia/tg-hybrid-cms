@@ -104,20 +104,21 @@ export function createPostService(deps: PostServiceDeps): PostService {
 				throw new Error("ValidationError: Некоректний ID поста");
 			}
 
-			const updatedPost = await postRepository.markAsQueued(id);
+			const postId = Number(id);
+			const updatedPost = await postRepository.markAsQueued(postId);
 
 			if (!updatedPost) {
-				const existingPost = await postRepository.findById(id);
+				const existingPost = await postRepository.findById(postId);
 				if (!existingPost) {
 					throw new Error("NotFoundError: Пост не знайдено");
 				}
 
 				logger.info(
-					`Пост з ID: ${id} вже в черзі або опубліковано. Ідемпотентна відмова.`,
+					`Пост з ID: ${postId} вже в черзі або опубліковано. Ідемпотентна відмова.`,
 				);
 				return {
 					message: "Пост вже опубліковано або знаходиться в обробці",
-					id,
+					id: postId,
 				};
 			}
 
@@ -125,9 +126,9 @@ export function createPostService(deps: PostServiceDeps): PostService {
 			const traceId = ctx?.traceId ?? "UNKNOWN";
 			const userId = ctx?.userId ?? "UNKNOWN";
 
-			eventBus.emit("POST_PUBLISHED", { id, traceId, userId });
+			eventBus.emit("POST_PUBLISHED", { id: postId, traceId, userId });
 
-			return { message: "Пост прийнято до публікації (в черзі)", id };
+			return { message: "Пост прийнято до публікації (в черзі)", id: postId };
 		},
 	};
 }

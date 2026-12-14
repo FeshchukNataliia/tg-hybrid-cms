@@ -126,6 +126,33 @@ describe("@tg-cms/post-core (Pure DI & Isolation)", () => {
 		});
 	});
 
+	test("publishPost нормалізує рядковий та числовий ID до number у відповіді та події POST_PUBLISHED", async () => {
+		const deps = createMockDeps();
+		deps.postRepository.markAsQueued.mockResolvedValue({
+			id: 42,
+			status: "queued",
+		});
+		const service = createPostService(deps);
+
+		const fromString = await service.publishPost("42");
+		const fromNumber = await service.publishPost(42);
+
+		expect(fromString).toEqual(fromNumber);
+		expect(fromString.id).toBe(42);
+		expect(deps.postRepository.markAsQueued).toHaveBeenNthCalledWith(1, 42);
+		expect(deps.postRepository.markAsQueued).toHaveBeenNthCalledWith(2, 42);
+		expect(deps.eventBus.emit).toHaveBeenNthCalledWith(1, "POST_PUBLISHED", {
+			id: 42,
+			traceId: "trace-di",
+			userId: 7,
+		});
+		expect(deps.eventBus.emit).toHaveBeenNthCalledWith(2, "POST_PUBLISHED", {
+			id: 42,
+			traceId: "trace-di",
+			userId: 7,
+		});
+	});
+
 	test("архітектурна ізоляція: пакет не містить імпортів БД, Express чи src/", () => {
 		const srcDir = path.resolve(process.cwd(), "packages/post-core/src");
 		const files = fs.readdirSync(srcDir).filter((name) => name.endsWith(".ts"));
